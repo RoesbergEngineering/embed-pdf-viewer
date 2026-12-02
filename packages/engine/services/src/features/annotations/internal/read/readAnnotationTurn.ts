@@ -125,6 +125,43 @@ function readRecorded(fn: PdfFunctions, mem: PdfRuntimeMemory, annotPtr: Ptr): T
   return { degrees, box };
 }
 
+/**
+ * PDF-XChange's turned text box: a free text whose `/Rotate` (a quarter) turns
+ * the text inside the form, the form's sides swapped, while the form's
+ * `/Matrix` adds the free turn PDF-XChange also writes, negated, as its own
+ * `/Rotation`. The drawn turn is then the two together. Returns the inner
+ * quarter turn while that drawing is still in place, else `undefined`.
+ *
+ * Changed by Roesberg Engineering (not in upstream embedpdf).
+ */
+function pdfXChangeInnerTurn(
+  fn: PdfFunctions,
+  mem: PdfRuntimeMemory,
+  annotPtr: Ptr,
+  rotate: number | undefined,
+  matrixDegrees: number,
+): number | undefined {
+  if (rotate === undefined || !hasPdfXChangeRotation(fn, annotPtr)) return undefined;
+  const quarter = normalizeDegrees(90 * Math.round(rotate / 90));
+  if (quarter === 0 || !isSameTurn(rotate, quarter)) return undefined;
+  const recorded = withScratch(mem, F32_BYTES, (buf) =>
+    fn.FPDFAnnot_GetNumberValue(annotPtr, 'Rotation', buf) ? readF32(mem, buf) : undefined,
+  );
+  return recorded !== undefined && isSameTurn(matrixDegrees, -recorded) ? quarter : undefined;
+}
+
+/**
+ * Whether the annotation is a free text carrying PDF-XChange's `/Rotation`.
+ *
+ * Changed by Roesberg Engineering (not in upstream embedpdf).
+ */
+export function hasPdfXChangeRotation(fn: PdfFunctions, annotPtr: Ptr): boolean {
+  return (
+    fn.FPDFAnnot_GetSubtype(annotPtr) === PdfAnnotationSubtypeCode.FREETEXT &&
+    fn.FPDFAnnot_HasKey(annotPtr, 'Rotation')
+  );
+}
+
 /** The turn the appearance is drawn with, as a viewer places it (rule 2). */
 function readDrawn(
   fn: PdfFunctions,
@@ -146,6 +183,22 @@ function readDrawn(
       const y = m.b * cx + m.d * cy + m.f;
       const halfWidth = ((form.right - form.left) * scale) / 2;
       const halfHeight = ((form.top - form.bottom) * scale) / 2;
+      const inner = pdfXChangeInnerTurn(fn, mem, annotPtr, rotate, turn);
+      if (inner !== undefined) {
+        // The text runs along the form's other side for a quarter either way.
+        const swapped = inner === 90 || inner === 270;
+        const halfAlong = swapped ? halfHeight : halfWidth;
+        const halfAcross = swapped ? halfWidth : halfHeight;
+        return {
+          degrees: Math.round(normalizeDegrees(turn + inner) * 100) / 100,
+          box: {
+            left: x - halfAlong,
+            bottom: y - halfAcross,
+            right: x + halfAlong,
+            top: y + halfAcross,
+          },
+        };
+      }
       const degrees =
         rotate !== undefined && isSameTurn(rotate, turn)
           ? normalizeDegrees(rotate)

@@ -1,0 +1,69 @@
+%PDF-1.7
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.2 841.92] /Rotate 90 /Contents 5 0 R /Resources << /Font << /F0 4 0 R >> >> /Annots [7 0 R 9 0 R 11 0 R] >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+5 0 obj
+<<  /Length 0 >>
+stream
+
+endstream
+endobj
+6 0 obj
+<< /Type /XObject /Subtype /Form /BBox [239.914871 128.98671 255.552872 236.352722] /Matrix [-0.029135 0.999575 -0.999575 -0.029135 -239.914871 -128.98671] /Resources << /Font << /F0 4 0 R >> >> /Length 153 >>
+stream
+239.915 128.987 15.638 107.366 re n
+0 1 -1 0 0 0 cm 128.987 -255.553 107.366 15.638 re W n
+BT 0 g /F0 14 Tf 128.9867 -252.5849 Td (Schreibmaschine) Tj ET
+endstream
+endobj
+7 0 obj
+<< /Type /Annot /Subtype /FreeText /Rect [92.884857 200.278351 200.660904 219.037781] /F 4 /NM (pdfxchange-a) /T (EmbedPDF test) /P 3 0 R /Contents (Schreibmaschine) /DA (0 0 0 rg /Helv 14 Tf) /DS (font-family:Helvetica;font-size:14pt;color:#000000;) /BS << /W 0 >> /Rotate 90 /Rotation -91.669525 /AP << /N 6 0 R >> >>
+endobj
+8 0 obj
+<< /Type /XObject /Subtype /Form /BBox [0 0 31.5 93] /Matrix [0 1 -1 0 0 0] /Resources << /Font << /F0 4 0 R >> >> /Length 81 >>
+stream
+0 1 -1 0 0 0 cm 0 -31.5 93 31.5 re W n
+BT 0 g /F0 14 Tf 4 -24 Td (Leinwand) Tj ET
+endstream
+endobj
+9 0 obj
+<< /Type /Annot /Subtype /FreeText /Rect [300 400 393 431.5] /F 4 /NM (pdfxchange-b) /T (EmbedPDF test) /P 3 0 R /Contents (Leinwand) /DA (0 0 0 rg /Helv 14 Tf) /DS (font-family:Helvetica;font-size:14pt;color:#000000;) /BS << /W 0 >> /Rotate 90 /Rotation -90 /AP << /N 8 0 R >> >>
+endobj
+10 0 obj
+<< /Type /XObject /Subtype /Form /BBox [0 0 30 100] /Matrix [1 0 0 1 0 0] /Resources << /Font << /F0 4 0 R >> >> /Length 74 >>
+stream
+0 0 30 100 re W n
+0 1 -1 0 30 0 cm BT 0 g /F0 14 Tf 4 8 Td (Acrobat) Tj ET
+endstream
+endobj
+11 0 obj
+<< /Type /Annot /Subtype /FreeText /Rect [100 500 130 600] /F 4 /NM (acrobat-c) /T (EmbedPDF test) /P 3 0 R /Contents (Acrobat) /DA (0 0 0 rg /Helv 14 Tf) /DS (font-family:Helvetica;font-size:14pt;color:#000000;) /BS << /W 0 >> /Rotate 90 /AP << /N 10 0 R >> >>
+endobj
+xref
+0 12
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000286 00000 n 
+0000000383 00000 n 
+0000000433 00000 n 
+0000000829 00000 n 
+0000001164 00000 n 
+0000001407 00000 n 
+0000001703 00000 n 
+0000001938 00000 n 
+trailer
+<< /Size 12 /Root 1 0 R >>
+startxref
+2216
+%%EOF

@@ -5,6 +5,7 @@ import { EMBD_METADATA_SCHEMA_VERSION } from './writeEmbedMetadata';
 import { RECTF_BYTES } from '../../../../runtime/memory/structs';
 import { pdfFromClockwise } from '../read/readAnnotationTransformMetadata';
 import {
+  hasPdfXChangeRotation,
   isSameAnnotationTurn,
   isTurnableBoxKind,
   readAnnotationTurn,
@@ -130,10 +131,24 @@ export function writeRecordedTurn(
  * stamp placement read only our keys, so the drawing keeps what the page
  * showed; a stamp another app turned is then wrapped upright under our turn
  * by the re-fit. Acrobat's own `/Rotate` stays as the file has it.
+ *
+ * A text box PDF-XChange turned is taken over at its first change: its turn
+ * is recorded, `/Rotate` written as ours, PDF-XChange's `/Rotation` removed
+ * and the appearance drawn anew. Kept, a move would rewrite `/Rotate` under
+ * the old drawing and lose the inner turn it reads by. Changed by Roesberg
+ * Engineering (not in upstream embedpdf).
  */
 export function settleAnnotationTurn(fn: PdfFunctions, mem: PdfRuntimeMemory, annotPtr: Ptr): void {
   if (!isTurnableBoxKind(fn, annotPtr)) return;
   const turn = readAnnotationTurn(fn, mem, annotPtr);
+  if (turn && hasPdfXChangeRotation(fn, annotPtr)) {
+    setRotation(fn, annotPtr, turn.rotation);
+    setUnrotatedRect(fn, mem, annotPtr, turn.box);
+    writeAcrobatRotate(fn, annotPtr, turn.rotation);
+    fn.EPDFAnnot_RemoveKey(annotPtr, 'Rotation');
+    fn.EPDFAnnot_GenerateAppearance(annotPtr);
+    return;
+  }
   if (isSameAnnotationTurn(turn, readRecordedAnnotationTurn(fn, mem, annotPtr))) return;
   if (turn) {
     setRotation(fn, annotPtr, turn.rotation);
