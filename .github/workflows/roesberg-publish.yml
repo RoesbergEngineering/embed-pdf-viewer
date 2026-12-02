@@ -1,0 +1,77 @@
+# Changed by Roesberg Engineering (not in upstream embedpdf).
+#
+# Publishes the packages a roesberg/* branch changes to GitHub Packages as
+# @roesbergengineering/embedpdf-<name>@<upstream>-roes.<n> (see
+# scripts/roesberg-prepare-publish.mjs and ROESBERG-CHANGES.md). Started by
+# hand only. A version once published cannot be published again: raise n.
+name: Roesberg publish
+
+on:
+  workflow_dispatch:
+    inputs:
+      n:
+        description: 'n of <upstream>-roes.<n> (1, 2, …)'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: roesberg-publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: startsWith(github.ref, 'refs/heads/roesberg/')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v5
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+          registry-url: https://npm.pkg.github.com
+          scope: '@roesbergengineering'
+
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      # PDFium is not changed on this branch, and upstream compiles it in a
+      # separate workflow: take npm's build of the same version.
+      - name: Stage PDFium (wasm) from npm
+        run: |
+          version=$(node -p "require('./packages/engine/runtime/npm/wasm32/package.json').version")
+          work="$RUNNER_TEMP/wasm32"
+          mkdir -p "$work" packages/engine/runtime/npm/wasm32/lib
+          npm pack "@embedpdf/engine-runtime-wasm32@$version" --pack-destination "$work" --registry https://registry.npmjs.org
+          tar -xzf "$work"/*.tgz -C "$work"
+          cp "$work"/package/lib/* packages/engine/runtime/npm/wasm32/lib/
+          ls -l packages/engine/runtime/npm/wasm32/lib
+
+      - name: Build
+        run: pnpm turbo run build --filter=@embedpdf/engine... --filter=@embedpdf/plugin-fonts...
+
+      - name: Test the changes
+        run: |
+          pnpm --filter @embedpdf/engine exec vitest run test/annotations-pdfxchange-turn.test.ts test/annotation-rotation.test.ts test/annotations-rotation.test.ts
+          pnpm --filter @embedpdf/plugin-fonts test
+
+      - name: Rename and version
+        # Through the environment, not pasted into the script: the input is text.
+        run: node scripts/roesberg-prepare-publish.mjs "$ROES_N"
+        env:
+          ROES_N: ${{ inputs.n }}
+
+      - name: Publish
+        run: >-
+          pnpm
+          --filter @roesbergengineering/embedpdf-engine
+          --filter @roesbergengineering/embedpdf-plugin-fonts
+          publish --no-git-checks
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
