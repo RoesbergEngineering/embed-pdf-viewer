@@ -21,3 +21,19 @@ text wrapped letter by letter after an edit.
 - Tests: `packages/engine/main/test/annotations-pdfxchange-turn.test.ts` with the generated fixture
   `packages/engine/main/test/fixtures/freetext-turned-pdfxchange.pdf`
   (`generate-freetext-turned-pdfxchange-fixture.mjs`).
+
+## Faces drawn in a font that can't be chosen
+
+`fontForFace` picked the closest weight and italic among all of a family's fonts, including document fonts that
+can't be chosen (subsets, fonts whose licence forbids editing). The engine writes such a face in the standard font,
+so the browser's live drawing disagreed with the file: a document that embeds Arial only as a bold italic subset
+drew "Arial, regular" in bold italic at regular's spacing, the letters overlapping.
+
+- `packages/plugin/fonts/src/model.ts`: `fontForFace` skips fonts with `canChoose: false`.
+- `packages/plugin/fonts/src/contract.ts`: `getFaceCss`'s doc says so.
+- Test: `packages/plugin/fonts/test/fonts.test.ts`.
+
+## Repository
+
+- `.gitattributes` (`* -text`): every file is checked out exactly as stored. With Git for Windows' default
+  `core.autocrlf=true`, PDF fixtures were written with CRLF and broke many engine tests.

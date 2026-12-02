@@ -25,6 +25,13 @@ export const fontNamed = (list: FontList, name: FontName): Font | undefined =>
  * The engine's or the document's font of a face's family with the closest
  * weight and italic, the engine's first when they tie: a font registered as
  * "Arial" is that font, never the standard Helvetica.
+ *
+ * Only fonts that can be chosen count: the engine writes a face it can't
+ * choose (a subset, a font whose licence forbids editing) in the standard
+ * font, so a browser drawing it in that font's program would show what the
+ * file won't hold. A document that embeds Arial only as a bold italic subset
+ * would otherwise draw "Arial, regular" in bold italic at regular's spacing.
+ * Changed by Roesberg Engineering (not in upstream embedpdf).
  */
 export function fontForFace(list: FontList, face: FaceRequest): Font | undefined {
   const wanted = familyKey(face.family);
@@ -32,7 +39,8 @@ export function fontForFace(list: FontList, face: FaceRequest): Font | undefined
   const italic = face.italic ?? false;
   let best: { font: Font; score: number } | undefined;
   for (const font of list.fonts) {
-    if (font.source === 'standard' || familyKey(font.familyName) !== wanted) continue;
+    if (font.source === 'standard' || !font.canChoose) continue;
+    if (familyKey(font.familyName) !== wanted) continue;
     const score =
       Math.abs(font.weight - weight) +
       (font.italic === italic ? 0 : 1000) +

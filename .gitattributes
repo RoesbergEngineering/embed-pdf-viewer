@@ -1,0 +1,4 @@
+# Changed by Roesberg Engineering (not in upstream embedpdf): check every file out exactly as stored. With Git for
+# Windows' default core.autocrlf=true, PDF fixtures and other test data were written with CRLF, which broke xref
+# offsets, byte comparisons and signatures in the tests.
+* -text

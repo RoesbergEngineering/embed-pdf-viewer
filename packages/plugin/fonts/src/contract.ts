@@ -83,9 +83,11 @@ export interface FontsCapability {
   getFontCss(font: FontName): FontCss;
   /**
    * How a browser draws text in a face, as rich text names one: the font of
-   * that family with the closest weight and italic, else the standard font
-   * the engine falls back to. A family that isn't a standard one starts
-   * loading the list.
+   * that family with the closest weight and italic among those that can be
+   * chosen, else the standard font the engine falls back to (and writes). A
+   * family that isn't a standard one starts loading the list. Changed by
+   * Roesberg Engineering (not in upstream embedpdf): fonts that can't be
+   * chosen are skipped.
    */
   getFaceCss(face: FaceRequest): FontCss;
   /** How a browser draws a run as {@link resolve} answered it. */

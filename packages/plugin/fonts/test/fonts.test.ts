@@ -167,6 +167,27 @@ describe('the font list model', () => {
     expect(fontForFace(LIST, { family: 'Arial' })).toBeUndefined();
   });
 
+  // Changed by Roesberg Engineering (not in upstream embedpdf).
+  it("never draws a face in a font that can't be chosen: the engine writes the standard font", () => {
+    const boldItalicSubset = font({
+      name: 'Arial-BoldItalic',
+      familyName: 'Arial',
+      weight: 700,
+      italic: true,
+      canChoose: false,
+      restrictions: ['subset'],
+      programs: [program(hashOf('f'), { embedded: 'subset', canDownload: false })],
+    });
+    const list = { ...LIST, fonts: [boldItalicSubset] };
+    expect(fontForFace(list, { family: 'Arial' })).toBeUndefined();
+    expect(fontForFace(list, { family: 'Arial', weight: 700, italic: true })).toBeUndefined();
+    expect(fontForFace(LIST, { family: 'Minion' })).toBeUndefined();
+    // A font that can be chosen still wins over the subset, at any distance.
+    expect(fontForFace({ ...list, fonts: [boldItalicSubset, ARIAL] }, { family: 'Arial' })).toBe(
+      ARIAL,
+    );
+  });
+
   it("names the fallbacks' programs in the list's order", () => {
     expect(fallbackHashes(LIST)).toEqual([hashOf('c')]);
     expect(fallbackHashes(null)).toEqual([]);
