@@ -14,6 +14,7 @@ import ts from 'typescript';
 import { defineConfig, type Plugin } from 'vitest/config';
 
 const packageRoot = path.dirname(fileURLToPath(import.meta.url));
+const toSlashes = (file: string) => file.split(path.sep).join('/');
 
 function angularJitTransform(): Plugin {
   let program: ts.Program | null = null;
@@ -57,7 +58,11 @@ function angularJitTransform(): Plugin {
     enforce: 'pre',
     async transform(code, id) {
       const file = id.split('?')[0];
-      if (!file.startsWith(packageRoot) || file.includes('node_modules')) return null;
+      // Vite's ids have forward slashes; on Windows `packageRoot` has backslashes, so compare the
+      // two with forward slashes. Changed by Roesberg Engineering (not in upstream embedpdf).
+      if (!toSlashes(file).startsWith(toSlashes(packageRoot)) || file.includes('node_modules')) {
+        return null;
+      }
       if (!file.endsWith('.ts') || file.endsWith('.d.ts') || file.endsWith('vitest.config.ts')) {
         return null;
       }

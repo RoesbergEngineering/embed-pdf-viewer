@@ -39,3 +39,6 @@ tooling/bundler-matrix/apps/*/.angular
 tooling/bundler-matrix/apps/*/.parcel-cache
 tooling/bundler-matrix/apps/*/out-tsc
 tooling/bundler-matrix/results.json
+
+# Changed by Roesberg Engineering: test output written to a file on the desktop, read from the VM
+test-annotation.log

@@ -63,3 +63,13 @@ The annotation stays in the document as it is.
 
 - `.gitattributes` (`* -text`): every file is checked out exactly as stored. With Git for Windows' default
   `core.autocrlf=true`, PDF fixtures were written with CRLF and broke many engine tests.
+- `packages/framework/angular/scripts/check-declarations.mjs`: the build's declaration check found its in-memory
+  file `declarations-check.ts` by comparing paths as text; on Windows TypeScript asks with forward slashes, so the
+  file was "not found" and the Angular build failed after ng-packagr had built it. Compared as resolved paths now.
+- `packages/framework/angular/vitest.config.mts`: the JIT transform (signal inputs, outputs, queries) applied only
+  to files whose id starts with the package folder; Vite's ids have forward slashes, the folder backslashes on
+  Windows, so no file was transformed and every test that draws a component failed (`NG0303`, `NG0950`). Compared
+  with forward slashes now.
+- `packages/framework/angular/scripts/check-methods.mjs`: the test's docs check kept only source files whose path
+  contains `/src/`; with Windows' backslashes none was left, and every service looked missing. Either slash now.
+- `.gitignore`: `test-annotation.log`, the file test output is written to on the desktop for review.

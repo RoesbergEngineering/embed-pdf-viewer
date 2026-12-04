@@ -11,7 +11,7 @@
  * but doesn't import, and it resolves only where the package can refer to itself.
  */
 import { existsSync, readFileSync } from 'node:fs';
-import { join, relative } from 'node:path';
+import { join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import ts from 'typescript';
 
@@ -60,10 +60,13 @@ const host = ts.createCompilerHost(options);
 const readFile = host.readFile.bind(host);
 const fileExists = host.fileExists.bind(host);
 const getSourceFile = host.getSourceFile.bind(host);
-host.readFile = (file) => (file === consumer ? consumerText : readFile(file));
-host.fileExists = (file) => file === consumer || fileExists(file);
+// TypeScript asks with forward slashes; on Windows `consumer` has backslashes, so compare the
+// resolved paths. Changed by Roesberg Engineering (not in upstream embedpdf).
+const isConsumer = (file) => resolve(file) === resolve(consumer);
+host.readFile = (file) => (isConsumer(file) ? consumerText : readFile(file));
+host.fileExists = (file) => isConsumer(file) || fileExists(file);
 host.getSourceFile = (file, languageVersion, ...rest) =>
-  file === consumer
+  isConsumer(file)
     ? ts.createSourceFile(file, consumerText, languageVersion, true)
     : getSourceFile(file, languageVersion, ...rest);
 // Each import resolves on its own, without the cache that shares one folder's answer with the
@@ -78,7 +81,7 @@ const diagnostics = [
   ...program.getGlobalDiagnostics(),
   ...program
     .getSourceFiles()
-    .filter((file) => file.fileName === consumer || insideDist(file))
+    .filter((file) => isConsumer(file.fileName) || insideDist(file))
     .flatMap((file) => [
       ...program.getSyntacticDiagnostics(file),
       ...program.getSemanticDiagnostics(file),

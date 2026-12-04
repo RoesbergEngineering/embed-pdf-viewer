@@ -14,7 +14,7 @@
  * service whose plugin declares settings, so they are never listed.
  */
 import { readdirSync, readFileSync } from 'node:fs';
-import { join, relative } from 'node:path';
+import { join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import ts from 'typescript';
@@ -101,7 +101,9 @@ function classesOfPackage() {
       (entry) => entry.isDirectory() && !['node_modules', 'dist', 'test'].includes(entry.name),
     )
     .flatMap((entry) => filesIn(join(packageRoot, entry.name), '.ts'))
-    .filter((file) => file.includes('/src/'));
+    // With either slash: on Windows the paths have backslashes. Changed by Roesberg Engineering
+    // (not in upstream embedpdf).
+    .filter((file) => file.split(sep).join('/').includes('/src/'));
   for (const file of sources) {
     const source = ts.createSourceFile(
       file,
