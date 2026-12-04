@@ -24,7 +24,12 @@ const SCOPE = '@roesbergengineering';
 const REGISTRY = 'https://npm.pkg.github.com';
 const REPOSITORY = 'git+https://github.com/RoesbergEngineering/embed-pdf-viewer.git';
 /** The packages this branch changes, by directory. */
-const PACKAGES = ['packages/engine/main', 'packages/plugin/fonts'];
+const PACKAGES = [
+  'packages/engine/main',
+  'packages/plugin/fonts',
+  'packages/plugin/annotation',
+  'packages/framework/angular',
+];
 const EXTRA_FILES = ['NOTICE', 'ROESBERG-CHANGES.md'];
 
 const n = process.argv[2];

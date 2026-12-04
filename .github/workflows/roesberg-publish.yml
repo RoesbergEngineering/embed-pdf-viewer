@@ -54,12 +54,14 @@ jobs:
           ls -l packages/engine/runtime/npm/wasm32/lib
 
       - name: Build
-        run: pnpm turbo run build --filter=@embedpdf/engine... --filter=@embedpdf/plugin-fonts...
+        run: pnpm turbo run build --filter=@embedpdf/engine... --filter=@embedpdf/plugin-fonts... --filter=@embedpdf/plugin-annotation... --filter=@embedpdf/angular...
 
       - name: Test the changes
         run: |
           pnpm --filter @embedpdf/engine exec vitest run test/annotations-pdfxchange-turn.test.ts test/annotation-rotation.test.ts test/annotations-rotation.test.ts
           pnpm --filter @embedpdf/plugin-fonts test
+          pnpm --filter @embedpdf/plugin-annotation exec vitest run test/outside-page.test.ts
+          pnpm --filter @embedpdf/angular exec vitest run test/annotation.test.ts
 
       - name: Rename and version
         # Through the environment, not pasted into the script: the input is text.
@@ -72,6 +74,8 @@ jobs:
           pnpm
           --filter @roesbergengineering/embedpdf-engine
           --filter @roesbergengineering/embedpdf-plugin-fonts
+          --filter @roesbergengineering/embedpdf-plugin-annotation
+          --filter @roesbergengineering/embedpdf-angular
           publish --no-git-checks
         env:
           NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

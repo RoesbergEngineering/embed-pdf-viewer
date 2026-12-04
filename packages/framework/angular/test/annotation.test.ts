@@ -383,6 +383,42 @@ describe('<epdf-annotation-layer>', () => {
     });
   }, 30_000);
 
+  // Changed by Roesberg Engineering (not in upstream embedpdf): the `outsidePage` setting.
+  it('outsidePage: clip cuts the drawings at the page’s edge, never the selection’s handles', async () => {
+    const { fixture, annotation, root, all } = await mountPage(
+      `<epdf-annotation-layer>
+        <ng-template epdfHandle let-handle><i class="handle"></i></ng-template>
+      </epdf-annotation-layer>`,
+    );
+    const drawings = root.querySelector<HTMLElement>('[data-epdf-annotation-drawings]')!;
+    expect(drawings).not.toBeNull();
+    await vi.waitFor(() => expect(drawings.querySelectorAll('svg').length).toBeGreaterThan(0));
+    // 'show' is the default: nothing is cut.
+    expect(drawings.style.overflow).toBe('');
+
+    const service = fixture.debugElement.injector.get(EpdfAnnotation);
+    service.updateSettings({ outsidePage: 'clip' });
+    await vi.waitFor(async () => {
+      fixture.detectChanges();
+      await fixture.whenStable();
+      expect(drawings.style.overflow).toBe('clip');
+    });
+
+    // The handles draw outside the cut part: they reach past the page's edge whole.
+    const square = annotation.list().find(isShape);
+    annotation.selection.select([square!.ref]);
+    const handles = await all('.handle');
+    expect(handles.length).toBeGreaterThan(0);
+    expect(handles.every((handle) => !drawings.contains(handle))).toBe(true);
+
+    service.updateSettings({ outsidePage: 'show' });
+    await vi.waitFor(async () => {
+      fixture.detectChanges();
+      await fixture.whenStable();
+      expect(drawings.style.overflow).toBe('');
+    });
+  }, 30_000);
+
   it('a tool with fixed stamp bytes shows them as its ghost, in the box its click places them in', async () => {
     const { fixture, annotation, root, page } = await mountPage('<epdf-annotation-layer />');
     const ghosts = () =>

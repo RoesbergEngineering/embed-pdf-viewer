@@ -147,7 +147,7 @@ It comes from the identity in the user's token; see
 
 ## Settings
 
-Set them when you register the plugin. `snap`, `chrome`, `afterCreate` and `editable` can change
+Set them when you register the plugin. `snap`, `chrome`, `afterCreate`, `editable` and `outsidePage` can change
 while the app runs, with `annotation.updateSettings({ … })`; `annotation.resetSettings()` goes back to what you
 registered, and `useAnnotationSettings()` gives you the current settings.
 
@@ -158,6 +158,7 @@ registered, and `useAnnotationSettings()` gives you the current settings.
 | `chrome`      | The selection's outline, handles and rotation handle, and their colors | [Change the handles](annotations/selecting#change-the-handles) |
 | `snap`        | Snapping to other annotations and to angles                           | [Snapping](annotations/selecting#snapping)                  |
 | `editable`    | Which annotations people may change by hand: `true`, `false`, or kinds | [What people may change](annotations/selecting#what-people-may-change) |
+| `outsidePage` | What shows of an annotation outside its page: `'show'` (default) all of it, `'clip'` only the part on the page; the selection's handles are never cut | — |
 
 Every color in `chrome` can also come from CSS, for dark mode or a different look per viewer: see
 [Colors & theming](ui/theming).

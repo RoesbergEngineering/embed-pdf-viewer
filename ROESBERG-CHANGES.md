@@ -33,6 +33,32 @@ drew "Arial, regular" in bold italic at regular's spacing, the letters overlappi
 - `packages/plugin/fonts/src/contract.ts`: `getFaceCss`'s doc says so.
 - Test: `packages/plugin/fonts/test/fonts.test.ts`.
 
+## Annotations outside the page (optional, meant for upstream)
+
+An annotation stored outside its page's box (an old editor's coordinates, a page cropped later) was drawn in the
+grey area next to the page: the layer draws each annotation as an element of its own, which nothing cut, while a
+viewer that paints annotations into the page (Chrome, Acrobat, PDF-XChange) shows only what is on the page. The new
+setting `outsidePage: 'show' | 'clip'` of the annotation plugin, default `'show'` (embedpdf's behaviour unchanged),
+cuts the drawings at the page's edge with `'clip'`; the selection's outline, handles and rotation handle are never
+cut, and the pointer outside a page reaches no page (`getPageAt`), so nothing hidden can be hovered or selected.
+The annotation stays in the document as it is.
+
+- `packages/plugin/annotation/src/contract.ts`: type `OutsidePage`, setting `outsidePage` in `AnnotationSettings`,
+  `'show'` in `ANNOTATION_DEFAULTS`.
+- `packages/framework/angular/annotation/src/settings.ts`: `injectOutsidePage()`.
+- `packages/framework/angular/annotation/src/annotation-layer.ts`: the drawings, the text boxes and a stamp's ghost
+  in one wrapper (`data-epdf-annotation-drawings`, `position: absolute; inset: 0`), `overflow: clip` while the
+  setting is `'clip'`; the chrome stays outside it. No `z-index` and no `clip-path`, so the wrapper makes no stacking
+  context and the order against the form's fields stays.
+- `docs/content/headless/annotations/index.mdx`: the setting in the settings table.
+- Tests: `packages/plugin/annotation/test/outside-page.test.ts` (default, registered, live change);
+  `packages/framework/angular/test/annotation.test.ts` ("outsidePage: clip cuts the drawings …").
+- **Angular only so far**: React (`packages/framework/react/src/annotation.tsx`), Vue and Svelte have annotation
+  layers of their own and ignore the setting; a pull request upstream needs the same wrapper there.
+- Published with the others: `@roesbergengineering/embedpdf-plugin-annotation` and
+  `@roesbergengineering/embedpdf-angular` (`scripts/roesberg-prepare-publish.mjs`, `.github/workflows/roesberg-publish.yml`:
+  build, the two tests above, publish).
+
 ## Repository
 
 - `.gitattributes` (`* -text`): every file is checked out exactly as stored. With Git for Windows' default

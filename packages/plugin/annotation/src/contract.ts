@@ -219,10 +219,21 @@ export interface AfterCreateSettings {
 }
 
 /**
+ * What shows of an annotation outside its page's box: `'show'` draws it whole,
+ * `'clip'` cuts it at the page's edge, as a viewer that paints annotations into
+ * the page does. The selection's outline and handles are never cut, and the
+ * pointer outside a page reaches no annotation either way.
+ *
+ * Changed by Roesberg Engineering (not in upstream embedpdf).
+ */
+export type OutsidePage = 'show' | 'clip';
+
+/**
  * The annotation settings: what `annotationPlugin(config)` registers over
- * {@link ANNOTATION_DEFAULTS}. `snap`, `chrome`, `afterCreate` and `editable`
- * change for every open document with `updateSettings()`; `tools` is read
- * when a document opens (add a tool to an open one with `tools.register()`).
+ * {@link ANNOTATION_DEFAULTS}. `snap`, `chrome`, `afterCreate`, `editable` and
+ * `outsidePage` change for every open document with `updateSettings()`;
+ * `tools` is read when a document opens (add a tool to an open one with
+ * `tools.register()`).
  */
 export interface AnnotationSettings {
   /**
@@ -245,6 +256,12 @@ export interface AnnotationSettings {
    * changes it, and `canUpdate()` and `canDelete()` don't change.
    */
   readonly editable: EditableKinds;
+  /**
+   * What shows of an annotation outside its page: `'show'` (the default) all
+   * of it, `'clip'` only the part on the page ({@link OutsidePage}). Only the
+   * drawing: the annotation stays in the document as it is.
+   */
+  readonly outsidePage: OutsidePage;
 }
 
 /** What the annotation settings are when the app registers none. */
@@ -277,6 +294,7 @@ export const ANNOTATION_DEFAULTS: AnnotationSettings = {
     rotationThresholdDeg: 4,
   },
   editable: true,
+  outsidePage: 'show',
 };
 
 /** What `annotationPlugin(config)` takes: any of the settings, merged over the defaults. */

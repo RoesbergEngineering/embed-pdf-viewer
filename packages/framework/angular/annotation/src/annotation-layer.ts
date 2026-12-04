@@ -71,7 +71,7 @@ import {
 import { EpdfAnnotationChrome } from './chrome';
 import { EpdfAnnotationFrame, EpdfAnnotationNative } from './drawing';
 import { annotationHostOf, pagePixelsOf, pageViewOf } from './page-reads';
-import { injectChromeSettings } from './settings';
+import { injectChromeSettings, injectOutsidePage } from './settings';
 import {
   EpdfAnnotationBehaviorTemplate,
   EpdfAnnotationTemplate,
@@ -130,6 +130,11 @@ interface Drawn {
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { style: 'position: absolute; inset: 0; display: block; pointer-events: none' },
   template: `
+    <!-- The drawings, the text boxes and a stamp's ghost, cut at the page's edge while
+         \`outsidePage\` is 'clip'; the chrome below stays outside, so its handles are never cut.
+         No z-index and no clip-path: the wrapper makes no stacking context, so what is inside
+         keeps its order against the form's fields. Changed by Roesberg Engineering. -->
+    <div data-epdf-annotation-drawings style="position: absolute; inset: 0" [style.overflow]="clip()">
     @for (drawn of drawings(); track drawn.item.id) {
       <!-- The layer's own drawing of it, which a look may keep: its \`native\`. -->
       <ng-template #native>
@@ -233,6 +238,7 @@ interface Drawn {
         [style.transform]="ghost.rotation ? 'rotate(' + ghost.rotation + 'deg)' : null"
       />
     }
+    </div>
     <epdf-annotation-chrome
       [handle]="handleTemplate()?.template ?? null"
       [rotationHandle]="rotationHandleTemplate()?.template ?? null"
@@ -256,6 +262,13 @@ export class EpdfAnnotationLayer {
     () => this.page.documentId,
   );
   private readonly chrome = injectChromeSettings();
+  /**
+   * The wrapper's `overflow`: `clip` while `outsidePage` is 'clip', nothing otherwise. The
+   * pointer outside a page reaches no page (`getPageAt`), so a part that isn't drawn can't be
+   * hovered or selected either. Changed by Roesberg Engineering (not in upstream embedpdf).
+   */
+  private readonly outsidePage = injectOutsidePage();
+  protected readonly clip = computed(() => (this.outsidePage() === 'clip' ? 'clip' : null));
 
   // ── your templates ───────────────────────────────────────────────────────────
 
